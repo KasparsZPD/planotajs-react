@@ -1,5 +1,5 @@
 import './App.css';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function App() {
   // Stāvoklis, lai izsekotu pašreizējo ievades lauka vērtību
@@ -11,6 +11,41 @@ function App() {
   // Stāvoklis rediģēšanai
   const [redigejamsIdx, setRedigejamsIdx] = useState(null);
   const [redigejamaisTeksts, setRedigejamaisTeksts] = useState('');
+
+  // Skripts ko izmantoju, lai nomērītu datus priekš aplikāciju salīdzinājuma, jo es neizmantoju datubāzi, lai saglabājās uzdevumi pēc mājaslapas atjaunošanas.
+  useEffect(function () {
+    // Izveido objektu, kas ļauj nolasīt URL parametrus (piemēram, ?tasks=50)
+    const params = new URLSearchParams(window.location.search);
+
+    // No URL paņem parametra "tasks" vērtību
+    // Piemērs: ?tasks=10 -> tasksParam = "10"
+    const tasksParam = params.get('tasks');
+
+    // Ja URL nav parametra "tasks". tad neko nadara
+    // Uzdevumu saraksts paliek tukšs
+    if (!tasksParam) return;
+
+    // Pārvērš parametra vērtību no teksta uz skaitli
+    // ParseInst("50", 10) -> 10
+    const count = parseInt(tasksParam, 10);
+
+    // Pārbauda:
+    // 1) Vai skaitlas nav NaN (nav skaitlis)
+    // 2) vai skaitlis nav negatīvs
+    // Ja kaut kas nav pareizi, neko nedara
+    if (Number.isNaN(count) || count < 0) return;
+
+    // Izveido masīvu ar "count" uzdevumiem
+    // Piemērām, count = 3, tad ["Uzdevums 1", "Uzdevums 2", "Uzdevums 3"]
+    const sakumaUzdevumi = Array.from({ length: count }, (_, i) => `Uzdevums ${i + 1}`);
+
+    // Iestata sākotnējos uzdevumus React Stāvoklī
+    // Tas liek komponentam pārzīmēties ar jaunajiem datiem
+    setUzdevumi(sakumaUzdevumi)
+
+    // Tukšs atkarību masīvs ("[]") nozīme, ka šis useEffect izpildīsies tikai vienu reizi, kad komponents ielādējās
+  }, []);
+
 
   //Pievieno uzdevumu zem ievades loga
   function pievienotUzdevumu() {
